@@ -253,7 +253,7 @@ export async function createApp(options = {}) {
             }
             if (url.pathname === '/api/rooms/quick') {
                 const trackId = TRACKS.some(t => t.id === b.trackId) ? b.trackId : 'coast';
-                const room = [...rooms.values()].find(r => r.quick && !r.race && r.trackId === trackId && r.mode === (b.mode === 'equalized' ? 'equalized' : 'arcade') && r.members.size < 8) || newRoom(s, { ...b, trackId }, true);
+                const room = [...rooms.values()].find(r => r.quick && !r.race && (b.anyTrack === true || r.trackId === trackId) && r.mode === (b.mode === 'equalized' ? 'equalized' : 'arcade') && r.members.size < 8) || newRoom(s, { ...b, trackId }, true);
                 join(s, room);
                 s.ready = true;
                 broadcast(room, { kind: 'room', room: publicRoom(room) });

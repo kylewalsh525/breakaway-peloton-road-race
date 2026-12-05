@@ -1,5 +1,5 @@
 /* Offline solo play only. API data, bearer tokens, race state and audio are NEVER cached. */
-const CACHE = 'breakaway-shell-0.10.0-combat-1';
+const CACHE = 'breakaway-shell-0.9.1-bike';
 const ASSETS = ['/', '/index.html', '/styles.css', '/legacy.js', '/app.mjs', '/ui.mjs', '/renderer.mjs', '/motion.mjs', '/audio.mjs', '/bike.mjs', '/speech.mjs', '/network.mjs', '/storage.mjs', '/icon.svg', '/manifest.webmanifest',
     '/shared/protocol.mjs', '/shared/tracks.mjs', '/shared/simulation.mjs', '/shared/telemetry.mjs', '/shared/voice.mjs', '/shared/profile.mjs'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())));

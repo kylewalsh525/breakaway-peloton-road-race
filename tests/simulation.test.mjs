@@ -117,3 +117,25 @@ test('a second hit cannot shorten crash recovery', () => {
     actionsFor(race, third, ['hit']); run(race, 7);
     assert.ok(other.stun > 1.3); assert.equal(other.crashes, 1);
 });
+
+test('directional punches share the hit cooldown and strike the chosen side', () => {
+    for (const side of [-1, 1]) {
+        const { race, rider } = setup();
+        const left = addRider(race, 'l', 'Left', { lane: 1 });
+        const right = addRider(race, 'r', 'Right', { lane: 3 });
+        actionsFor(race, rider, [side < 0 ? 'punch-left' : 'punch-right']);
+        assert.equal(rider.actionSide, side);
+        assert.ok(rider.cooldown.hit > 0);
+        for (let i = 0; i < 12; i++) stepRace(race);
+        assert.ok((side < 0 ? left : right).armor < 100);
+        assert.equal((side < 0 ? right : left).armor, 100);
+    }
+});
+
+test('live low-power riders set a comparable normal pack pace', () => {
+    const { race } = setup();
+    fillBots(race);
+    applyInput(race, 'me', input(1, 60, [], { source: 'peloton-v1' }), 0);
+    stepRace(race, 0);
+    for (const bot of race.riders.filter(r => r.bot)) assert.ok(bot.watts > 40 && bot.watts < 85);
+});

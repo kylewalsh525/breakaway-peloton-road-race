@@ -9,3 +9,8 @@
 
 /* Race notifications must never intercept steering or combat buttons. */
 .toast{pointer-events:none}
+
+@media(max-width:600px){
+  .action-bar{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .action-bar button[data-action]{grid-column:auto;grid-row:auto;white-space:normal;writing-mode:horizontal-tb;min-height:34px}
+}

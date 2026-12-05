@@ -395,7 +395,7 @@ catch (e) {
 function openHelp() {
     modal('KEEP YOUR HANDS ON THE BARS.', `
   <p>This is an original arcade cycling game. Your measured power drives the bike; short voice commands handle the action. No command changes physical resistance.</p>
-  <div class="help-grid">${[['LEFT / RIGHT', 'Move one lane. Say “center” to return to the middle. Keyboard: ← / →.'], ['HIT / KICK', 'Attack a nearby rider. A chain pickup extends your reach. Space = hit, K = kick.'], ['BLOCK', 'A timed shield that parries attacks and absorbs one hazard. Keyboard: X.'], ['BOOST', 'Spend 28 stamina for a 2.6-second burst. Draft a rider to recharge faster. Keyboard: B.'], ['COAST / RESUME', 'Stop virtual propulsion without changing the bike. Say “resume” when ready. Keyboard: C / R.'], ['READY / START', 'Mark yourself ready in a lobby. Only the host can start a private race.']].map(([a, b]) => `<div class="help-item"><b>${a}</b><p>${b}</p></div>`).join('')}</div>
+  <div class="help-grid">${[['LEFT / RIGHT', 'Move one lane. Say “center” to return to the middle. Keyboard: ← / →.'], ['HIT / KICK', 'Punch left or right with Q / E or the on-screen buttons. Space targets a nearby rider. A chain pickup extends your reach. Space = hit, K = kick.'], ['BLOCK', 'A timed shield that parries attacks and absorbs one hazard. Keyboard: X.'], ['BOOST', 'Spend 28 stamina for a 2.6-second burst. Draft a rider to recharge faster. Keyboard: B.'], ['COAST / RESUME', 'Stop virtual propulsion without changing the bike. Say “resume” when ready. Keyboard: C / R.'], ['READY / START', 'Mark yourself ready in a lobby. Only the host can start a private race.']].map(([a, b]) => `<div class="help-item"><b>${a}</b><p>${b}</p></div>`).join('')}</div>
   <div class="notice">Use a comfortable riding effort. Keep both hands on the handlebars. “Coast” only affects the game; stop pedaling or use the bike’s normal controls to stop physically. Microphone audio is never stored by this game.</div>
   <p>Demo mode uses the power slider, not your Peloton. An installed Android adapter is required for Peloton sensors. Native offline voice needs the Vosk model included by the Android build script. Browser speech requires its provider and may send audio off-device.</p>
   <button id="help-voice" class="primary">SET UP VOICE →</button>`);
@@ -420,7 +420,7 @@ function openSettings() {
     <label>RACE BALANCE<select id="setting-mode"><option value="arcade">Absolute watts / arcade</option><option value="equalized">Watts relative to personal baseline</option></select></label>
     <label>BASELINE POWER (W)<input id="setting-ftp" type="number" min="75" max="500" value="${Number(settings.ftp)}"></label>
     <label>AI RIVALS<select id="setting-difficulty"><option value="easy">Easy cruising</option><option value="normal">Street competition</option><option value="hard">Hard charging</option></select></label>
-    <label>RENDER QUALITY<select id="setting-quality"><option value="auto">Classic pixel detail</option><option value="low">Low power pixel detail</option><option value="high">High pixel detail</option></select></label>
+    <label>RENDER QUALITY<select id="setting-quality"><option value="auto">Automatic detail</option><option value="low">Low power pixel detail</option><option value="high">High pixel detail</option></select></label>
     <label>YOUR JERSEY<select id="setting-jersey">${COLORS.map((c, i) => `<option value="${c}" ${i > 0 && levelFor(profile.xp) < i + 1 ? 'disabled' : ''}>${['Redline', 'Cobalt', 'Gold', 'Violet', 'Flame', 'Forest', 'Sky', 'Ivory'][i]}${i > 0 ? ` · Level ${i + 1}` : ''}</option>`).join('')}</select></label>
     <label>SOUND LEVEL<input id="setting-volume" type="range" min="0" max="0.35" step="0.01" value="${Number(settings.volume)}"></label>
     <label class="checkbox"><input id="setting-motion" type="checkbox" ${settings.reducedMotion ? 'checked' : ''}>Reduced camera effects</label><label class="checkbox"><input id="setting-fps" type="checkbox" ${settings.showFps ? 'checked' : ''}>Show FPS and network latency</label>
@@ -585,7 +585,7 @@ function requestHome() { if (screen === 'hud') {
     return;
 } goHome(); }
 $('practice-btn').onclick = startPractice;
-$('quick-btn').onclick = () => enterOnline('quick', { trackId: settings.track, mode: settings.mode, difficulty: settings.difficulty });
+$('quick-btn').onclick = () => enterOnline('quick', { anyTrack: true, trackId: settings.track, mode: settings.mode, difficulty: settings.difficulty });
 $('create-btn').onclick = () => enterOnline('create', { trackId: settings.track, mode: settings.mode, difficulty: settings.difficulty });
 $('join-form').onsubmit = e => { e.preventDefault(); enterOnline('join', { code: $('room-code').value.trim().toUpperCase() }); };
 $('watch-btn').onclick = () => enterOnline('join', { code: $('room-code').value.trim().toUpperCase(), spectator: true });
@@ -657,7 +657,7 @@ voice.addEventListener('status', e => {
     if (['unavailable', 'denied'].includes(s.state))
         toast(s.message, 8000);
 });
-const KEYMAP = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ' ': 'hit', k: 'kick', x: 'block', b: 'boost', s: 'brake', c: 'coast', r: 'resume' };
+const KEYMAP = { ArrowLeft: 'left', a: 'left', q: 'punch-left', e: 'punch-right', ArrowRight: 'right', d: 'right', ' ': 'hit', k: 'kick', x: 'block', b: 'boost', s: 'brake', c: 'coast', r: 'resume' };
 document.addEventListener('keydown', e => {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) || !$('modal').classList.contains('hidden'))
         return;

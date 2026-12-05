@@ -28,6 +28,11 @@ window.addEventListener('DOMContentLoaded', function () {
 
 /* Race notifications must never intercept steering or combat buttons. */
 .toast{pointer-events:none}
+
+@media(max-width:600px){
+  .action-bar{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .action-bar button[data-action]{grid-column:auto;grid-row:auto;white-space:normal;writing-mode:horizontal-tb;min-height:34px}
+}
 </style></head>
 <body>
   <canvas id="world" aria-label="Pixel-art road race"></canvas><div id="home-shade"></div>
@@ -48,7 +53,7 @@ window.addEventListener('DOMContentLoaded', function () {
     </section>
     <div class="preview-caption"><span class="preview-tag">COURSE PREVIEW</span><h2 id="track-title">PACIFIC COAST</h2><span id="track-distance">3.2 KM · COASTAL HIGHWAY</span></div>
     <div class="start-menu">
-      <div class="ride-actions"><button class="primary" id="quick-btn">QUICK RACE <span>▶</span></button><button class="secondary" id="practice-btn">SOLO RACE</button><button id="create-btn" class="secondary">HOST FRIENDS</button></div>
+      <div class="ride-actions"><button class="primary" id="quick-btn">JOIN OPEN RACE <span>▶</span></button><button class="secondary" id="practice-btn">SOLO RACE</button><button id="create-btn" class="secondary">HOST FRIENDS</button></div>
       <form id="join-form"><label for="room-code">JOIN FRIENDS</label><input id="room-code" maxlength="6" placeholder="ROOM CODE" aria-label="Room code" autocomplete="off"><button class="text-btn" type="submit">JOIN →</button><button id="watch-btn" class="text-btn" type="button" title="Watch this room without riding">WATCH</button></form>
       <div class="home-footnote"><span>YOUR LEGS SET THE SPEED. YOUR VOICE MAKES THE MOVE.</span><span>UP TO 8 RIDERS · AI FILLS EMPTY SPOTS</span></div>
     </div>
@@ -75,7 +80,7 @@ window.addEventListener('DOMContentLoaded', function () {
       </div>
       <div class="dash-right"><div class="rival-heading"><span id="rival-name">NEAREST RIVAL</span><span id="rival-gap">—</span></div><div class="meter rival"><i id="rival-fill"></i></div><div class="cadence-readout"><span>CADENCE</span><strong id="cadence">0</strong><small>RPM</small></div><div id="demo-control" class="demo-control"><label for="demo-watts">DEMO POWER <strong id="demo-value">200 W</strong></label><input id="demo-watts" type="range" min="0" max="600" step="5" value="200" aria-label="Demo power"><small>↑ / ↓ ADJUST · SIMULATED</small></div></div>
     </div>
-    <div class="action-bar" id="action-bar"><span class="action-caption">SAY IT.<br>DO IT.</span><button data-action="left"><kbd>←</kbd> LEFT</button><button data-action="right"><kbd>→</kbd> RIGHT</button><button data-action="hit"><kbd>SPACE</kbd> HIT</button><button data-action="kick"><kbd>K</kbd> KICK</button><button data-action="block"><kbd>X</kbd> BLOCK</button><button data-action="boost" class="boost-action"><kbd>B</kbd> BOOST</button><button id="coast-toggle" data-action="coast" class="coast-action"><kbd>C</kbd> COAST</button></div>
+    <div class="action-bar" id="action-bar"><span class="action-caption">SAY IT.<br>DO IT.</span><button data-action="left"><kbd>←</kbd> LEFT</button><button data-action="right"><kbd>→</kbd> RIGHT</button><button data-action="punch-left"><kbd>Q</kbd> PUNCH LEFT</button><button data-action="punch-right"><kbd>E</kbd> PUNCH RIGHT</button><button data-action="hit"><kbd>SPACE</kbd> HIT</button><button data-action="kick"><kbd>K</kbd> KICK</button><button data-action="block"><kbd>X</kbd> BLOCK</button><button data-action="boost" class="boost-action"><kbd>B</kbd> BOOST</button><button id="coast-toggle" data-action="coast" class="coast-action"><kbd>C</kbd> COAST</button></div>
   </section>
   <section id="results" class="screen hidden"><div class="panel results-panel"><div class="eyebrow">RACE RESULTS</div><h2 id="result-title">FINISH LINE</h2><div id="result-summary" class="result-summary"></div><div id="results-list"></div><div id="career-summary" class="career-summary"></div><div class="row"><button id="again-btn" class="primary">RACE AGAIN ▶</button><button id="result-home" class="secondary">BACK TO GARAGE</button></div><div class="row"><button id="export-result" class="text-btn">EXPORT JSON</button><button id="export-csv" class="text-btn">EXPORT CSV</button></div></div></section>
   <section id="companion" class="screen hidden"><div class="panel companion-panel"><div class="eyebrow">PHONE CONTROLLER</div><h2>VOICE REMOTE</h2><p class="muted">Pair to your race. Only game commands are sent to the game server, never your microphone audio.</p><form id="pair-form"><label>PAIRING CODE<input id="pair-code" maxlength="10" placeholder="ABCD EFGH" autocomplete="off"></label><button class="primary">CONNECT TO RIDER</button></form><div id="pair-status" role="status"></div><button id="companion-voice" class="secondary">ENABLE MICROPHONE</button><div class="controller-grid" id="controller-grid"></div><button id="companion-home" class="text-btn">BACK TO GAME</button></div></section>
@@ -479,7 +484,7 @@ catch (e) {
 function openHelp() {
     modal('KEEP YOUR HANDS ON THE BARS.', `
   <p>This is an original arcade cycling game. Your measured power drives the bike; short voice commands handle the action. No command changes physical resistance.</p>
-  <div class="help-grid">${[['LEFT / RIGHT', 'Move one lane. Say “center” to return to the middle. Keyboard: ← / →.'], ['HIT / KICK', 'Attack a nearby rider. A chain pickup extends your reach. Space = hit, K = kick.'], ['BLOCK', 'A timed shield that parries attacks and absorbs one hazard. Keyboard: X.'], ['BOOST', 'Spend 28 stamina for a 2.6-second burst. Draft a rider to recharge faster. Keyboard: B.'], ['COAST / RESUME', 'Stop virtual propulsion without changing the bike. Say “resume” when ready. Keyboard: C / R.'], ['READY / START', 'Mark yourself ready in a lobby. Only the host can start a private race.']].map(([a, b]) => `<div class="help-item"><b>${a}</b><p>${b}</p></div>`).join('')}</div>
+  <div class="help-grid">${[['LEFT / RIGHT', 'Move one lane. Say “center” to return to the middle. Keyboard: ← / →.'], ['HIT / KICK', 'Punch left or right with Q / E or the on-screen buttons. Space targets a nearby rider. A chain pickup extends your reach. Space = hit, K = kick.'], ['BLOCK', 'A timed shield that parries attacks and absorbs one hazard. Keyboard: X.'], ['BOOST', 'Spend 28 stamina for a 2.6-second burst. Draft a rider to recharge faster. Keyboard: B.'], ['COAST / RESUME', 'Stop virtual propulsion without changing the bike. Say “resume” when ready. Keyboard: C / R.'], ['READY / START', 'Mark yourself ready in a lobby. Only the host can start a private race.']].map(([a, b]) => `<div class="help-item"><b>${a}</b><p>${b}</p></div>`).join('')}</div>
   <div class="notice">Use a comfortable riding effort. Keep both hands on the handlebars. “Coast” only affects the game; stop pedaling or use the bike’s normal controls to stop physically. Microphone audio is never stored by this game.</div>
   <p>Demo mode uses the power slider, not your Peloton. An installed Android adapter is required for Peloton sensors. Native offline voice needs the Vosk model included by the Android build script. Browser speech requires its provider and may send audio off-device.</p>
   <button id="help-voice" class="primary">SET UP VOICE →</button>`);
@@ -504,7 +509,7 @@ function openSettings() {
     <label>RACE BALANCE<select id="setting-mode"><option value="arcade">Absolute watts / arcade</option><option value="equalized">Watts relative to personal baseline</option></select></label>
     <label>BASELINE POWER (W)<input id="setting-ftp" type="number" min="75" max="500" value="${Number(settings.ftp)}"></label>
     <label>AI RIVALS<select id="setting-difficulty"><option value="easy">Easy cruising</option><option value="normal">Street competition</option><option value="hard">Hard charging</option></select></label>
-    <label>RENDER QUALITY<select id="setting-quality"><option value="auto">Classic pixel detail</option><option value="low">Low power pixel detail</option><option value="high">High pixel detail</option></select></label>
+    <label>RENDER QUALITY<select id="setting-quality"><option value="auto">Automatic detail</option><option value="low">Low power pixel detail</option><option value="high">High pixel detail</option></select></label>
     <label>YOUR JERSEY<select id="setting-jersey">${COLORS.map((c, i) => `<option value="${c}" ${i > 0 && levelFor(profile.xp) < i + 1 ? 'disabled' : ''}>${['Redline', 'Cobalt', 'Gold', 'Violet', 'Flame', 'Forest', 'Sky', 'Ivory'][i]}${i > 0 ? ` · Level ${i + 1}` : ''}</option>`).join('')}</select></label>
     <label>SOUND LEVEL<input id="setting-volume" type="range" min="0" max="0.35" step="0.01" value="${Number(settings.volume)}"></label>
     <label class="checkbox"><input id="setting-motion" type="checkbox" ${settings.reducedMotion ? 'checked' : ''}>Reduced camera effects</label><label class="checkbox"><input id="setting-fps" type="checkbox" ${settings.showFps ? 'checked' : ''}>Show FPS and network latency</label>
@@ -669,7 +674,7 @@ function requestHome() { if (screen === 'hud') {
     return;
 } goHome(); }
 $('practice-btn').onclick = startPractice;
-$('quick-btn').onclick = () => enterOnline('quick', { trackId: settings.track, mode: settings.mode, difficulty: settings.difficulty });
+$('quick-btn').onclick = () => enterOnline('quick', { anyTrack: true, trackId: settings.track, mode: settings.mode, difficulty: settings.difficulty });
 $('create-btn').onclick = () => enterOnline('create', { trackId: settings.track, mode: settings.mode, difficulty: settings.difficulty });
 $('join-form').onsubmit = e => { e.preventDefault(); enterOnline('join', { code: $('room-code').value.trim().toUpperCase() }); };
 $('watch-btn').onclick = () => enterOnline('join', { code: $('room-code').value.trim().toUpperCase(), spectator: true });
@@ -741,7 +746,7 @@ voice.addEventListener('status', e => {
     if (['unavailable', 'denied'].includes(s.state))
         toast(s.message, 8000);
 });
-const KEYMAP = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right', ' ': 'hit', k: 'kick', x: 'block', b: 'boost', s: 'brake', c: 'coast', r: 'resume' };
+const KEYMAP = { ArrowLeft: 'left', a: 'left', q: 'punch-left', e: 'punch-right', ArrowRight: 'right', d: 'right', ' ': 'hit', k: 'kick', x: 'block', b: 'boost', s: 'brake', c: 'coast', r: 'resume' };
 document.addEventListener('keydown', e => {
     if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement?.tagName) || !$('modal').classList.contains('hidden'))
         return;
@@ -882,13 +887,13 @@ Object.assign(exports,{});
 },
 "/shared/protocol.mjs":function(require,exports){'use strict';
 /** Wire contract. A major mismatch fails closed before joining a race. */
-const VERSION = '0.9.0';
+const VERSION = '0.9.1';
 const PROTOCOL = 1;
 const SIM_HZ = 30;
 const SNAPSHOT_HZ = 15;
 const MAX_RIDERS = 8;
 const STALE_MS = 2500;
-const ACTIONS = Object.freeze(['left', 'right', 'center', 'hit', 'kick', 'block', 'boost', 'brake', 'coast', 'resume']);
+const ACTIONS = Object.freeze(['left', 'right', 'center', 'hit', 'punch-left', 'punch-right', 'kick', 'block', 'boost', 'brake', 'coast', 'resume']);
 const SOURCE_IDS = Object.freeze(['demo', 'peloton-v1', 'peloton-bike', 'peloton-poll', 'bluetooth-power', 'bluetooth-ftms', 'external']);
 const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 const finite = (n, fallback = 0) => typeof n === 'number' && Number.isFinite(n) ? n : fallback;
@@ -1003,7 +1008,9 @@ function event(race, type, rider, data = {}) {
 function actionsFor(race, rider, actions) {
     if (rider.finishedAt !== null || rider.dnf)
         return;
-    for (const action of actions) {
+    for (const command of actions) {
+        const side = command === 'punch-left' ? -1 : command === 'punch-right' ? 1 : 0;
+        const action = side ? 'hit' : command;
         if (!Object.hasOwn(COOLDOWNS, action))
             continue;
         if ((rider.cooldown[action] || 0) > 0)
@@ -1055,7 +1062,7 @@ function actionsFor(race, rider, actions) {
             rider.actionTimer = rider.actionDuration;
             rider.actionId++;
             rider.actionChain = chain;
-            rider.actionSide = target && target.lane !== rider.lane ? Math.sign(target.lane - rider.lane) : rider.actionSide;
+            rider.actionSide = side || (target && target.lane !== rider.lane ? Math.sign(target.lane - rider.lane) : rider.actionSide);
             // Start the pose immediately; resolve contact at the visible strike, once.
             rider.pendingAttack = { action, chain, side: rider.actionSide, contactTimer: rider.actionDuration * .55 };
         }
@@ -1137,7 +1144,7 @@ function applyInput(race, id, message, nowMs) {
 }
 function updateBot(race, r, dt, nowMs) {
     r.ai -= dt;
-    r.watts = r.aiPower * (.93 + .13 * Math.sin(race.elapsed / 11 + Number(r.id.slice(4))));
+    r.watts = (race.packPower ?? 200) / 200 * r.aiPower * (.93 + .13 * Math.sin(race.elapsed / 11 + Number(r.id.slice(4))));
     r.cadence = 75 + r.watts / 16;
     r.stale = false;
     r.lastTelemetry = nowMs;
@@ -1185,6 +1192,16 @@ function stepRace(race, nowMs = race.time * 1000) {
             event(race, 'start', { id: 'race' });
         }
         return;
+    }
+    // Follow sustained physical effort. Ignore stale or coasting samples, and keep
+    // each rival's difficulty and individual power spread around the pack pace.
+    const cyclists = race.riders.filter(r => !r.bot && !r.stale && !r.coast &&
+        !r.dnf && r.finishedAt === null && r.source !== 'demo' && r.watts > 0);
+    if (cyclists.length) {
+        const mean = cyclists.reduce((sum, r) => sum +
+            (race.mode === 'equalized' ? r.watts * 200 / r.ftp : r.watts), 0) / cyclists.length;
+        const target = clamp(mean, 15, 500);
+        race.packPower = race.packPower == null ? target : race.packPower + (target - race.packPower) * dt / 12;
     }
     race.elapsed += dt;
     const track = getTrack(race.trackId);
@@ -1430,7 +1447,7 @@ class RoadRenderer {
         this.canvas.width = base; this.canvas.height = Math.max(160, Math.round(base / Math.max(.6, ratio)));
         this.w = this.canvas.width; this.h = this.canvas.height; this.ctx.imageSmoothingEnabled = false; this.panorama = null; this.mirrorFrame = null;
     }
-    setQuality(q) { this.quality = q; this.resize(); }
+    setQuality(q) { this.quality = q === 'auto' && window.BreakawayBridge ? 'low' : q; this.resize(); }
     impact(strength = 1) { this.impactPulse = .28; this.impactStrength = strength; }
     poly(points, color) { polygon(this.ctx, points, color); }
     line(points, color, width = 1) {
@@ -2124,7 +2141,7 @@ Object.assign(exports,{VoiceController});
 const { ACTIONS } = require("/shared/protocol.mjs");
 const VOICE_ALIASES = Object.freeze({
     left: 'left', 'go left': 'left', 'move left': 'left', right: 'right', 'go right': 'right', 'move right': 'right',
-    center: 'center', centre: 'center', middle: 'center', hit: 'hit', punch: 'hit', attack: 'hit', chain: 'hit', 'swing chain': 'hit', kick: 'kick',
+    center: 'center', centre: 'center', middle: 'center', hit: 'hit', punch: 'hit', 'punch left': 'punch-left', 'punch right': 'punch-right', attack: 'hit', chain: 'hit', 'swing chain': 'hit', kick: 'kick',
     block: 'block', shield: 'block', defend: 'block', boost: 'boost', turbo: 'boost', sprint: 'boost',
     brake: 'brake', brakes: 'brake', slow: 'brake', coast: 'coast', stop: 'coast', pause: 'coast',
     resume: 'resume', ride: 'resume', ready: 'ready', start: 'start'

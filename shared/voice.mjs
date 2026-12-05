@@ -1,7 +1,7 @@
 import { ACTIONS } from './protocol.mjs';
 export const VOICE_ALIASES = Object.freeze({
     left: 'left', 'go left': 'left', 'move left': 'left', right: 'right', 'go right': 'right', 'move right': 'right',
-    center: 'center', centre: 'center', middle: 'center', hit: 'hit', punch: 'hit', attack: 'hit', chain: 'hit', 'swing chain': 'hit', kick: 'kick',
+    center: 'center', centre: 'center', middle: 'center', hit: 'hit', punch: 'hit', 'punch left': 'punch-left', 'punch right': 'punch-right', attack: 'hit', chain: 'hit', 'swing chain': 'hit', kick: 'kick',
     block: 'block', shield: 'block', defend: 'block', boost: 'boost', turbo: 'boost', sprint: 'boost',
     brake: 'brake', brakes: 'brake', slow: 'brake', coast: 'coast', stop: 'coast', pause: 'coast',
     resume: 'resume', ride: 'resume', ready: 'ready', start: 'start'

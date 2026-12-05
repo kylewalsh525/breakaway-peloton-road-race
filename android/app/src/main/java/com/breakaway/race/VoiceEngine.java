@@ -42,7 +42,7 @@ public final class VoiceEngine {
     private String clientSession;
     private String lastPartial = "";
     // Keep these phrases aligned with shared/voice.mjs; tested by voice-native-contract.test.mjs.
-    private final String[] commands = {"left","go left","move left","right","go right","move right","center","centre","middle","hit","punch","attack","chain","swing chain","kick","block","shield","defend","boost","turbo","sprint","brake","brakes","slow","coast","stop","pause","resume","ride","ready","start"};
+    private final String[] commands = {"left","go left","move left","right","go right","move right","center","centre","middle","hit","punch","punch left","punch right","attack","chain","swing chain","kick","block","shield","defend","boost","turbo","sprint","brake","brakes","slow","coast","stop","pause","resume","ride","ready","start"};
     public VoiceEngine(Context context, Consumer<JSONObject> output) { this.context=context;this.output=output; }
     public void start(boolean allowOnline) {
         start(allowOnline,null);
@@ -52,7 +52,7 @@ public final class VoiceEngine {
         status("starting", "Loading offline speech model…");
         worker.execute(() -> {
             try {
-                File directory = new File(context.getFilesDir(), "voice-model-0.15");
+                File directory = new File(context.getFilesDir(), "voice-model-0.15-short-commands");
                 if (!new File(directory,"READY").isFile()) {
                     copyAssets("model",directory);
                     if(!new File(directory,"am/final.mdl").isFile()) throw new IllegalStateException("Offline model was not packaged");

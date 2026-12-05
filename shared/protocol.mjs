@@ -1,11 +1,11 @@
 /** Wire contract. A major mismatch fails closed before joining a race. */
-export const VERSION = '0.9.0';
+export const VERSION = '0.9.1';
 export const PROTOCOL = 1;
 export const SIM_HZ = 30;
 export const SNAPSHOT_HZ = 15;
 export const MAX_RIDERS = 8;
 export const STALE_MS = 2500;
-export const ACTIONS = Object.freeze(['left', 'right', 'center', 'hit', 'kick', 'block', 'boost', 'brake', 'coast', 'resume']);
+export const ACTIONS = Object.freeze(['left', 'right', 'center', 'hit', 'punch-left', 'punch-right', 'kick', 'block', 'boost', 'brake', 'coast', 'resume']);
 export const SOURCE_IDS = Object.freeze(['demo', 'peloton-v1', 'peloton-bike', 'peloton-poll', 'bluetooth-power', 'bluetooth-ftms', 'external']);
 export const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 export const finite = (n, fallback = 0) => typeof n === 'number' && Number.isFinite(n) ? n : fallback;

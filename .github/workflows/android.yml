@@ -24,7 +24,7 @@ jobs:
           distribution: temurin
           java-version: '17'
       - name: Prepare model, verify Gradle distribution, compile and unit test
-        run: python3 scripts/prepare_android.py :app:testDebugUnitTest :app:assembleDebug
+        run: python3 scripts/prepare_android.py :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: breakaway-debug-apk
@@ -32,5 +32,11 @@ jobs:
             android/app/build/outputs/apk/debug/*.apk
             android/app/build/reports/tests/
             android/model-lock.json
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        with:
+          name: breakaway-release-unsigned
+          path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 14

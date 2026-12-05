@@ -59,6 +59,16 @@ def model():
     if not (source/'am/final.mdl').is_file(): raise ValueError('Unexpected model contents')
     if dest.exists(): shutil.rmtree(dest)
     shutil.copytree(source,dest)
+    # Short race commands benefit from less trailing silence before a final result.
+    config = dest/'conf/model.conf'
+    lines = config.read_text().splitlines()
+    delays = {'--endpoint.rule2.min-trailing-silence': '0.30',
+              '--endpoint.rule3.min-trailing-silence': '0.45'}
+    for index, line in enumerate(lines):
+        key = line.partition('=')[0]
+        if key in delays:
+            lines[index] = f'{key}={delays[key]}'
+    config.write_text('\n'.join(lines) + '\n')
     print('Offline model prepared:',actual)
 
 def gradle():

@@ -6,8 +6,8 @@ android {
         applicationId 'com.breakaway.race'
         minSdk 26
         targetSdk 36
-        versionCode 9
-        versionName '0.9.0'
+        versionCode 10
+        versionName '0.9.1'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         ndk { abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86_64' }
     }
@@ -40,4 +40,5 @@ tasks.register('verifyOfflineModel') {
         if (!file('src/main/assets/model/am/final.mdl').exists()) throw new GradleException('Release requires the offline model. Run python scripts/prepare_android.py --model-only.')
     }
 }
-tasks.named('preReleaseBuild').configure { dependsOn 'verifyOfflineModel' }
+// The Android plugin can register variant tasks after this script is evaluated.
+tasks.matching { it.name == 'preReleaseBuild' }.configureEach { dependsOn 'verifyOfflineModel' }

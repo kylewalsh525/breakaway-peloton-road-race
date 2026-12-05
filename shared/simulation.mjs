@@ -41,7 +41,9 @@ function event(race, type, rider, data = {}) {
 export function actionsFor(race, rider, actions) {
     if (rider.finishedAt !== null || rider.dnf)
         return;
-    for (const action of actions) {
+    for (const command of actions) {
+        const side = command === 'punch-left' ? -1 : command === 'punch-right' ? 1 : 0;
+        const action = side ? 'hit' : command;
         if (!Object.hasOwn(COOLDOWNS, action))
             continue;
         if ((rider.cooldown[action] || 0) > 0)
@@ -93,7 +95,7 @@ export function actionsFor(race, rider, actions) {
             rider.actionTimer = rider.actionDuration;
             rider.actionId++;
             rider.actionChain = chain;
-            rider.actionSide = target && target.lane !== rider.lane ? Math.sign(target.lane - rider.lane) : rider.actionSide;
+            rider.actionSide = side || (target && target.lane !== rider.lane ? Math.sign(target.lane - rider.lane) : rider.actionSide);
             // Start the pose immediately; resolve contact at the visible strike, once.
             rider.pendingAttack = { action, chain, side: rider.actionSide, contactTimer: rider.actionDuration * .55 };
         }
@@ -175,7 +177,7 @@ export function applyInput(race, id, message, nowMs) {
 }
 function updateBot(race, r, dt, nowMs) {
     r.ai -= dt;
-    r.watts = r.aiPower * (.93 + .13 * Math.sin(race.elapsed / 11 + Number(r.id.slice(4))));
+    r.watts = (race.packPower ?? 200) / 200 * r.aiPower * (.93 + .13 * Math.sin(race.elapsed / 11 + Number(r.id.slice(4))));
     r.cadence = 75 + r.watts / 16;
     r.stale = false;
     r.lastTelemetry = nowMs;
@@ -223,6 +225,16 @@ export function stepRace(race, nowMs = race.time * 1000) {
             event(race, 'start', { id: 'race' });
         }
         return;
+    }
+    // Follow sustained physical effort. Ignore stale or coasting samples, and keep
+    // each rival's difficulty and individual power spread around the pack pace.
+    const cyclists = race.riders.filter(r => !r.bot && !r.stale && !r.coast &&
+        !r.dnf && r.finishedAt === null && r.source !== 'demo' && r.watts > 0);
+    if (cyclists.length) {
+        const mean = cyclists.reduce((sum, r) => sum +
+            (race.mode === 'equalized' ? r.watts * 200 / r.ftp : r.watts), 0) / cyclists.length;
+        const target = clamp(mean, 15, 500);
+        race.packPower = race.packPower == null ? target : race.packPower + (target - race.packPower) * dt / 12;
     }
     race.elapsed += dt;
     const track = getTrack(race.trackId);

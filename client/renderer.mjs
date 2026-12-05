@@ -69,7 +69,7 @@ export class RoadRenderer {
         this.canvas.width = base; this.canvas.height = Math.max(160, Math.round(base / Math.max(.6, ratio)));
         this.w = this.canvas.width; this.h = this.canvas.height; this.ctx.imageSmoothingEnabled = false; this.panorama = null; this.mirrorFrame = null;
     }
-    setQuality(q) { this.quality = q; this.resize(); }
+    setQuality(q) { this.quality = q === 'auto' && window.BreakawayBridge ? 'low' : q; this.resize(); }
     impact(strength = 1) { this.impactPulse = .28; this.impactStrength = strength; }
     poly(points, color) { polygon(this.ctx, points, color); }
     line(points, color, width = 1) {
