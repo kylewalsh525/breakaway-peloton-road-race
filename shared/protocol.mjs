@@ -1,5 +1,5 @@
 /** Wire contract. A major mismatch fails closed before joining a race. */
-export const VERSION = '0.9.1';
+export const VERSION = '0.9.2';
 export const PROTOCOL = 1;
 export const SIM_HZ = 30;
 export const SNAPSHOT_HZ = 15;

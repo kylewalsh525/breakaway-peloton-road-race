@@ -1,6 +1,6 @@
 {
   "name": "breakaway-peloton-racer",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "private": true,
   "type": "module",
   "description": "Voice-first, pedal-powered arcade racing. Original artwork, authoritative multiplayer, and an isolated Android bike adapter.",

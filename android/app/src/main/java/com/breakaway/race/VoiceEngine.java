@@ -13,7 +13,10 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.vosk.Model;
 import org.vosk.Recognizer;
-import org.vosk.android.SpeechService;
+import android.annotation.SuppressLint;
+import android.media.AudioFormat;
+import android.media.AudioRecord;
+import android.media.MediaRecorder;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -31,9 +34,8 @@ public final class VoiceEngine {
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private volatile int generation;
     private volatile boolean running;
-    private Model model;
-    private Recognizer recognizer;
-    private SpeechService service;
+    private static final int SAMPLE_RATE = 16000;
+    private static final int READ_SAMPLES = SAMPLE_RATE / 20; // 50 ms per decoder update.
     private SpeechRecognizer platform;
     private int retries;
     private long utterance;
@@ -58,25 +60,18 @@ public final class VoiceEngine {
                     if(!new File(directory,"am/final.mdl").isFile()) throw new IllegalStateException("Offline model was not packaged");
                     new File(directory,"READY").createNewFile();
                 }
-                Model loaded = new Model(directory.getAbsolutePath());
-                main.post(() -> {
-                    if(!running || id!=generation) { loaded.close(); return; }
+                try (Model loaded = new Model(directory.getAbsolutePath())) {
+                    if (!current(id)) return;
                     try {
-                        model=loaded; JSONArray grammar=new JSONArray();
-                        for(String word:commands) { grammar.put(word);grammar.put("rider "+word); }
-                        grammar.put("[unk]");
-                        recognizer = new Recognizer(model,16000f,grammar.toString()); recognizer.setWords(true);
-                        service = new SpeechService(recognizer,16000f);
-                        service.startListening(new org.vosk.android.RecognitionListener() {
-                            public void onPartialResult(String hypothesis){emitVosk(hypothesis,false,id);}
-                            public void onResult(String hypothesis){emitVosk(hypothesis,true,id);}
-                            public void onFinalResult(String hypothesis){emitVosk(hypothesis,true,id);}
-                            public void onError(Exception error){ if(id==generation){stop();status("unavailable","Offline microphone failed: "+error.getClass().getSimpleName());} }
-                            public void onTimeout(){ if(id==generation){stop();status("stopped","Voice session ended");} }
+                        listenOffline(loaded, id);
+                    } catch (Exception error) {
+                        main.post(() -> {
+                            if (!current(id)) return;
+                            running = false;
+                            status("unavailable", "Offline microphone failed: " + error.getClass().getSimpleName());
                         });
-                        status("listening","Listening · offline Vosk · audio stays on this tablet");
-                    } catch(Exception error) { stop();status("unavailable","Offline recognizer could not start. Check microphone permission and model packaging."); }
-                });
+                    }
+                }
             } catch(Exception error) {
                 main.post(() -> { if(!running||id!=generation)return;
                     if(allowOnline) startPlatform(id);
@@ -85,6 +80,53 @@ public final class VoiceEngine {
             }
         });
     }
+    private boolean current(int id) {
+        return running && id == generation;
+    }
+
+    // The serial worker owns capture and native decoder resources until the read loop exits.
+    @SuppressLint("MissingPermission")
+    private void listenOffline(Model loaded, int id) throws Exception {
+        JSONArray grammar = new JSONArray();
+        for (String phrase : commands) {
+            grammar.put(phrase);
+            grammar.put("rider " + phrase);
+        }
+        grammar.put("[unk]");
+        int minimum = AudioRecord.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+        if (minimum <= 0) throw new IllegalStateException("Unsupported microphone format");
+        try (Recognizer decoder = new Recognizer(loaded, SAMPLE_RATE, grammar.toString())) {
+            decoder.setWords(true);
+            AudioRecord mic = new AudioRecord(MediaRecorder.AudioSource.VOICE_RECOGNITION, SAMPLE_RATE,
+                    AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, Math.max(minimum, READ_SAMPLES * 4));
+            try {
+                if (!current(id)) return;
+                mic.startRecording();
+                if (mic.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING)
+                    throw new IllegalStateException("Microphone did not start");
+                main.post(() -> { if (current(id)) status("listening", "Listening · offline Vosk · audio stays on this tablet"); });
+                short[] audio = new short[READ_SAMPLES];
+                int reads = 0;
+                while (current(id)) {
+                    int n = mic.read(audio, 0, audio.length);
+                    if (n <= 0) throw new IllegalStateException("Microphone read failed");
+                    boolean complete = decoder.acceptWaveForm(audio, n);
+                    // Partial transcripts are display-only. Keep them off the UI queue between updates.
+                    if (!complete && ++reads < 4) continue;
+                    reads = 0;
+                    String result = complete ? decoder.getResult() : decoder.getPartialResult();
+                    main.post(() -> emitVosk(result, complete, id));
+                }
+            } finally {
+                try {
+                    if (mic.getRecordingState() == AudioRecord.RECORDSTATE_RECORDING) mic.stop();
+                } finally {
+                    mic.release();
+                }
+            }
+        }
+    }
+
     private void copyAssets(String path,File dest) throws Exception {
         String[] children=context.getAssets().list(path);
         if(children==null)throw new IllegalStateException("Missing assets");
@@ -151,6 +193,6 @@ public final class VoiceEngine {
     }
     private synchronized void emit(String text,double confidence,boolean finalResult,String utteranceId){try{output.accept(new JSONObject().put("type","result").put("text",text).put("confidence",confidence).put("final",finalResult).put("utteranceId",utteranceId).put("sessionId",clientSession));}catch(Exception ignored){}}
     private void status(String state,String message){try{output.accept(new JSONObject().put("type","status").put("state",state).put("message",message).put("sessionId",clientSession));}catch(Exception ignored){}}
-    public void stop(){running=false;generation++;main.removeCallbacksAndMessages(null);if(platform!=null){platform.cancel();platform.destroy();platform=null;}if(service!=null){service.stop();service.shutdown();service=null;}if(recognizer!=null){recognizer.close();recognizer=null;}if(model!=null){model.close();model=null;}}
+    public void stop(){running=false;generation++;main.removeCallbacksAndMessages(null);if(platform!=null){platform.cancel();platform.destroy();platform=null;}}
     public void close(){stop();worker.shutdown();}
 }
